@@ -1,5 +1,5 @@
-import { lazy, Suspense } from "react";
-import { Navigate, Route, Routes } from "react-router";
+import { lazy, Suspense, useEffect } from "react";
+import { Navigate, Route, Routes, useLocation } from "react-router";
 import Registration from "./pages/Registration";
 import Login from "./pages/Login";
 import TechnicianProfile from "./pages/TechnicianProfile";
@@ -12,6 +12,8 @@ import FindTechnician from "./pages/FindTechnician";
 import TecnicianDashboard from "./pages/tecnicianDashboard/TecnicianDashboard";
 import RiderRequests from "./pages/RiderRequests";
 import UserDashboard from "./pages/UserDashboard";
+import AmbulanceService from "./pages/AmbulanceService";
+import FireService from "./pages/FireService";
 const PumpDashboard = lazy(() => import("./features/pump/PumpDashboard"));
 const Overview = lazy(() => import("./features/pump/pages/Overview"));
 const MyPumps = lazy(() => import("./features/pump/pages/MyPumps"));
@@ -26,6 +28,8 @@ const AdminPagesRenderer = lazy(() => import("./features/admin/AdminPages").then
 
 const App = () => {
   return (
+    <>
+    <ScrollToTop />
     <Routes>
       <Route element={<Layout />}>
         <Route path="/home" element={<Home />} />
@@ -39,9 +43,11 @@ const App = () => {
 
         
       </Route>
+      <Route path="/fire-service" element={<FireService />} />
       <Route path="/registration"element={<Registration />}/>
         <Route path="/login"element={<Login/>}/>
         <Route path="/technician-profile"element={<TechnicianProfile />}/>
+      <Route path="/ambulance" element={<AmbulanceService />} />
       <Route path="/pump" element={<Suspense fallback={<div className="min-h-screen bg-[#F7F6F2] p-8 text-sm text-gray-500">Loading pump dashboard...</div>}><PumpDashboard /></Suspense>}>
         <Route index element={<Overview />} />
         <Route path="pumps" element={<MyPumps />} />
@@ -82,7 +88,18 @@ const App = () => {
       {/* Unknown Route */}
       <Route path="*"element={<Navigate to="/registration" replace />}/>
     </Routes>
+    </>
   );
+};
+
+const ScrollToTop = () => {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
+  return null;
 };
 
 const AdminPage = (props) => <Suspense fallback={<div className="h-40 animate-pulse rounded-2xl bg-white" />}><AdminPagesRenderer {...props} /></Suspense>;
