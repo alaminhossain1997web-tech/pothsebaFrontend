@@ -12,6 +12,7 @@ import FindTechnician from "./pages/FindTechnician";
 import TecnicianDashboard from "./pages/tecnicianDashboard/TecnicianDashboard";
 import RiderRequests from "./pages/RiderRequests";
 import UserDashboard from "./pages/UserDashboard";
+import Profile from "./pages/Profile";
 import AmbulanceService from "./pages/AmbulanceService";
 import FireService from "./pages/FireService";
 const PumpDashboard = lazy(() => import("./features/pump/PumpDashboard"));
@@ -40,6 +41,7 @@ const App = () => {
         <Route path="/tecnician"element={<FindTechnician />}/>
          <Route path="/technician_dashboard"element={<TecnicianDashboard />}/>
          <Route path="/user_dashboard"element={<UserDashboard />}/>
+         <Route path="/profile" element={<Profile />}/>
 
         
       </Route>

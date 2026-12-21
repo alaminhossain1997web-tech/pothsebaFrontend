@@ -18,6 +18,7 @@ export const Api = createApi({
     "AdminServices",
     "AdminUsers",
     "AdminReviews",
+    "DriverInformation",
   ],
 
   baseQuery: fetchBaseQuery({
@@ -82,6 +83,22 @@ export const Api = createApi({
         method: "POST",
         body: data,
       }),
+    }),
+    getMyDriverInformation: build.query({
+      query: () => ({ url: "/api/v1/driver-information/me", method: "GET" }),
+      providesTags: ["DriverInformation"],
+    }),
+    createDriverInformation: build.mutation({
+      query: (body) => ({ url: "/api/v1/driver-information", method: "POST", body }),
+      invalidatesTags: ["DriverInformation"],
+    }),
+    updateMyDriverInformation: build.mutation({
+      query: (body) => ({ url: "/api/v1/driver-information/me", method: "PATCH", body }),
+      invalidatesTags: ["DriverInformation"],
+    }),
+    deleteMyDriverInformation: build.mutation({
+      query: () => ({ url: "/api/v1/driver-information/me", method: "DELETE" }),
+      invalidatesTags: ["DriverInformation"],
     }),
     // ==========================================
     // technician status
@@ -480,6 +497,10 @@ export const {
   useLoginMutation,
   useServicesQuery,
   useTecnicianProileMutation,
+  useGetMyDriverInformationQuery,
+  useCreateDriverInformationMutation,
+  useUpdateMyDriverInformationMutation,
+  useDeleteMyDriverInformationMutation,
   useUpdateTechnicianStatusMutation,
   useLogoutMutation,
   useLazyFindTechnicianQuery,

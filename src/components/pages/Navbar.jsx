@@ -128,10 +128,10 @@ const Navbar = () => {
             </section>}
           </div>}
 
-          <div className="flex items-center gap-2 rounded-full border border-gray-200 px-3 py-1.5 text-[#1C2333]">
-            <FiUser className="text-xl" />
-            {user ? <span className="max-w-36 truncate text-sm font-medium" title={user.name || user.email}>{user.name || user.email || "User"}</span> : <Link to="/login" className="text-sm font-medium hover:text-[#ff7f11]">Login</Link>}
-          </div>
+          {user ? <Link to="/profile" aria-label="Open profile" className="flex items-center gap-2 rounded-full border border-gray-200 px-3 py-1.5 text-[#1C2333] hover:border-[#ff7f11] hover:text-[#ff7f11] focus:outline-none focus:ring-2 focus:ring-orange-200">
+              <FiUser className="text-xl" />
+              <span className="max-w-36 truncate text-sm font-medium" title={user.name || user.email}>{user.name || user.email || "User"}</span>
+            </Link> : <Link to="/login" className="rounded-full border border-gray-200 px-3 py-2 text-sm font-medium text-[#1C2333] hover:border-[#ff7f11] hover:text-[#ff7f11]">Login</Link>}
         </div>
       </div>
     </nav>
