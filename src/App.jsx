@@ -25,6 +25,8 @@ const MyPumpReview = lazy(() => import("./features/pump/pages/MyPumpReview"));
 const AdminLayout = lazy(() => import("./features/admin/AdminLayout"));
 const AdminGuard = lazy(() => import("./features/admin/AdminGuard"));
 const AdminPagesRenderer = lazy(() => import("./features/admin/AdminPages").then((module) => ({ default: ({ name, ...props }) => { const Page = module[name]; return <Page {...props} />; } })));
+const AdminVehicleCasesPage = lazy(() => import("./features/admin/AdminVehicleCases").then((module) => ({ default: module.AdminVehicleCases })));
+const AdminVehicleCaseDetailPage = lazy(() => import("./features/admin/AdminVehicleCases").then((module) => ({ default: module.AdminVehicleCaseDetail })));
 
 
 const App = () => {
@@ -35,7 +37,8 @@ const App = () => {
       <Route element={<Layout />}>
         <Route path="/home" element={<Home />} />
         <Route path="/my-requests" element={<RiderRequests />} />
-        <Route path="/traffic"element={<TrafficService />}/>
+        <Route path="/traffic" element={<TrafficService />}/>
+        <Route path="/traffic/:caseId" element={<TrafficService />}/>
         <Route path="/fuelpump"element={<FuelPumpService />}/>
         <Route path="/ride"element={<TakeRide />}/>
         <Route path="/tecnician"element={<FindTechnician />}/>
@@ -84,6 +87,8 @@ const App = () => {
           <Route path="services" element={<AdminPage name="AdminServices" />} />
           <Route path="services/create" element={<AdminPage name="AdminServices" create />} />
           <Route path="reviews" element={<AdminPage name="AdminReviews" />} />
+          <Route path="vehicle-cases" element={<Suspense fallback={<div className="p-8 text-sm text-gray-500">Loading vehicle cases...</div>}><AdminVehicleCasesPage /></Suspense>} />
+          <Route path="vehicle-cases/:caseId" element={<Suspense fallback={<div className="p-8 text-sm text-gray-500">Loading case...</div>}><AdminVehicleCaseDetailPage /></Suspense>} />
           <Route path="settings" element={<AdminPage name="AdminSettings" />} />
         </Route>
       </Route>

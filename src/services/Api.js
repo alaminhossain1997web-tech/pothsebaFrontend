@@ -19,6 +19,8 @@ export const Api = createApi({
     "AdminUsers",
     "AdminReviews",
     "DriverInformation",
+    "VehicleCases",
+    "Notifications",
   ],
 
   baseQuery: fetchBaseQuery({
@@ -99,6 +101,29 @@ export const Api = createApi({
     deleteMyDriverInformation: build.mutation({
       query: () => ({ url: "/api/v1/driver-information/me", method: "DELETE" }),
       invalidatesTags: ["DriverInformation"],
+    }),
+    searchAdminVehicle: build.query({
+      query: (registrationNumber) => ({ url: "/api/v1/admin/vehicle-cases/search", params: { registrationNumber } }),
+    }),
+    createAdminVehicleCase: build.mutation({
+      query: (body) => ({ url: "/api/v1/admin/vehicle-cases", method: "POST", body }),
+      invalidatesTags: ["VehicleCases"],
+    }),
+    getAdminVehicleCases: build.query({
+      query: () => "/api/v1/admin/vehicle-cases",
+      providesTags: ["VehicleCases"],
+    }),
+    getAdminVehicleCase: build.query({
+      query: (caseId) => `/api/v1/admin/vehicle-cases/${encodeURIComponent(caseId)}`,
+      providesTags: (_result, _error, caseId) => [{ type: "VehicleCases", id: caseId }],
+    }),
+    getMyVehicleCases: build.query({
+      query: () => "/api/v1/vehicle-cases/me",
+      providesTags: ["VehicleCases"],
+    }),
+    getMyNotifications: build.query({
+      query: () => "/api/v1/notifications/me",
+      providesTags: ["Notifications"],
     }),
     // ==========================================
     // technician status
@@ -501,6 +526,12 @@ export const {
   useCreateDriverInformationMutation,
   useUpdateMyDriverInformationMutation,
   useDeleteMyDriverInformationMutation,
+  useLazySearchAdminVehicleQuery,
+  useCreateAdminVehicleCaseMutation,
+  useGetAdminVehicleCasesQuery,
+  useGetAdminVehicleCaseQuery,
+  useGetMyVehicleCasesQuery,
+  useGetMyNotificationsQuery,
   useUpdateTechnicianStatusMutation,
   useLogoutMutation,
   useLazyFindTechnicianQuery,

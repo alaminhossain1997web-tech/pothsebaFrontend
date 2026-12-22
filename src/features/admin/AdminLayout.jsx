@@ -13,6 +13,7 @@ const navigation = [
   { title: "Area Management", icon: FiMap, children: [["All Areas", "/admin/areas"], ["Create Area", "/admin/areas/create"], ["Area Hierarchy", "/admin/areas/hierarchy"], ["Zones", "/admin/areas/zones"]] },
   { title: "Service Management", icon: FiLayers, children: [["Service List", "/admin/services"], ["Create Service", "/admin/services/create"]] },
   { title: "Review Management", path: "/admin/reviews", icon: FiMessageSquare },
+  { title: "Vehicle Case & Fine", path: "/admin/vehicle-cases", icon: FiBell },
   { title: "Settings", path: "/admin/settings", icon: FiSettings },
 ];
 
@@ -45,6 +46,7 @@ const AdminLayout = () => {
     zones: "Zones",
     services: "Services",
     reviews: "Reviews",
+    "vehicle-cases": "Vehicle Cases",
     settings: "Settings",
     profile: "Profile",
   };

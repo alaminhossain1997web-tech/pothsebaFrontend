@@ -1,17 +1,23 @@
-import React from 'react'
+import { Link, useParams } from "react-router";
+import { useGetMyVehicleCasesQuery } from "../services/Api";
+
+const casesFrom = (response) => Array.isArray(response?.data) ? response.data : [];
+const dateText = (value) => value ? new Date(value).toLocaleString() : "Not available";
+const money = (value) => value === undefined || value === null ? "Not available" : `BDT ${Number(value).toFixed(2)}`;
+const statusClass = (status) => status === "Paid" ? "bg-green-100 text-green-800" : status === "Overdue" ? "bg-red-100 text-red-800" : "bg-orange-100 text-orange-800";
+const signatureUrl = (path) => path ? (/^https?:\/\//i.test(path) ? path : `https://pothdeba-backend.onrender.com/${String(path).replace(/^\//, "")}`) : "";
+
+function CaseDetails({ record }) {
+  const signature = signatureUrl(record.adminSignature);
+  return <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-7"><Link to="/traffic" className="text-sm font-semibold text-[#c75d00]">← My traffic cases</Link><h2 className="mt-4 text-xl font-bold">{record.registrationNumber || "Vehicle case"}</h2><span className={`mt-3 inline-flex rounded-full px-3 py-1 text-xs font-bold ${statusClass(record.status)}`}>{record.status || "Unknown status"}</span><dl className="mt-5 grid gap-4 sm:grid-cols-2">{[["Case reason", record.caseReason], ["Registration number", record.registrationNumber], ["Fine amount", money(record.fineAmount)], ["Payment deadline", dateText(record.paymentDeadline)], ["Issue date", dateText(record.issueDate)], ["Location", record.locationName], ["Admin", record.adminName]].map(([label, value]) => <div key={label}><dt className="text-sm text-gray-500">{label}</dt><dd className="mt-1 whitespace-pre-wrap font-medium">{value || "Not available"}</dd></div>)}<div><dt className="text-sm text-gray-500">Admin signature</dt><dd className="mt-1">{signature ? <a href={signature} target="_blank" rel="noreferrer" className="font-semibold text-[#c75d00] underline">View signature</a> : "Not available"}</dd></div></dl></section>;
+}
 
 const TrafficService = () => {
- return (
-    <div className="min-h-screen bg-theme p-6">
-      <h1 className="text-3xl font-bold text-[#1C2333]">
-        Police Fine
-      </h1>
-
-      <p className="mt-2 text-gray-600">
-        Check and manage your traffic fines.
-      </p>
-    </div>
-  );
+  const { caseId } = useParams();
+  const { data, error, isLoading, refetch } = useGetMyVehicleCasesQuery(undefined, { refetchOnMountOrArgChange: true });
+  const cases = casesFrom(data);
+  const selected = caseId ? cases.find((item) => String(item._id || item.id) === caseId) : null;
+  return <main className="min-h-[70vh] bg-[#F7F6F2] px-4 py-8 sm:px-6"><div className="mx-auto max-w-4xl space-y-6"><header><p className="text-sm font-semibold uppercase tracking-wider text-[#c75d00]">Traffic service</p><h1 className="mt-1 text-2xl font-bold text-[#1C2333] sm:text-3xl">My Traffic Cases</h1><p className="mt-1 text-sm text-gray-600">Review your traffic cases, deadlines and payment status.</p></header>{isLoading ? <section className="rounded-2xl bg-white p-6 text-sm text-gray-500">Loading your cases...</section> : error ? <section className="rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-red-800"><p>{error?.status === 401 ? "Please sign in as a Rider to view your traffic cases." : error?.data?.message || "Could not load traffic cases."}</p><button type="button" onClick={() => refetch()} className="mt-3 font-semibold underline">Try again</button></section> : caseId ? selected ? <CaseDetails record={selected}/> : <section className="rounded-2xl bg-white p-5"><p className="text-sm text-gray-600">This case was not found in your cases.</p><Link to="/traffic" className="mt-3 inline-block text-sm font-semibold text-[#c75d00]">Back to my cases</Link></section> : cases.length === 0 ? <section className="rounded-2xl border border-dashed border-gray-300 bg-white p-8 text-center"><h2 className="font-semibold">No traffic cases</h2><p className="mt-1 text-sm text-gray-500">You do not have any issued vehicle cases.</p></section> : <div className="space-y-4">{cases.map((record) => <Link key={record._id || record.id} to={`/traffic/${record._id || record.id}`} className="block rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition hover:border-[#ff7f11] sm:p-6"><div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="text-lg font-bold">{record.registrationNumber || "Vehicle case"}</h2><p className="mt-1 line-clamp-2 text-sm text-gray-600">{record.caseReason || "No reason available"}</p></div><span className={`rounded-full px-3 py-1 text-xs font-bold ${statusClass(record.status)}`}>{record.status || "Unknown"}</span></div><div className="mt-4 grid gap-3 text-sm sm:grid-cols-3"><p><span className="block text-xs text-gray-500">Fine</span><span className="font-semibold">{money(record.fineAmount)}</span></p><p><span className="block text-xs text-gray-500">Payment deadline</span><span className="font-semibold">{dateText(record.paymentDeadline)}</span></p><p><span className="block text-xs text-gray-500">Issued</span><span className="font-semibold">{dateText(record.issueDate)}</span></p></div><p className="mt-3 text-xs text-gray-500">{record.locationName || "Location unavailable"} · Admin: {record.adminName || "Not available"}</p></Link>)}</div>}</div></main>;
 };
 
-export default TrafficService
+export default TrafficService;
