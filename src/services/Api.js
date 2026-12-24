@@ -293,6 +293,16 @@ export const Api = createApi({
         { type: "Pump", id: pumpId },
       ],
     }),
+    updatePumpReview: build.mutation({
+      query: ({ pumpId, rating, comment }) => ({
+        url: `/api/v1/pump/${encodeURIComponent(pumpId)}/review`,
+        method: "PATCH",
+        body: { rating, comment },
+      }),
+      invalidatesTags: (_result, _error, { pumpId }) => [
+        { type: "Pump", id: pumpId },
+      ],
+    }),
     deletePumpReview: build.mutation({
       query: ({ pumpId }) => ({
         url: `/api/v1/pump/${encodeURIComponent(pumpId)}/review`,
@@ -575,6 +585,7 @@ export const {
   useUpdateMyPumpStatusMutation,
   useUpdateMyPumpFuelsMutation,
   useSubmitPumpReviewMutation,
+  useUpdatePumpReviewMutation,
   useDeletePumpReviewMutation,
   useGetAdminPumpsQuery,
   useGetAdminPumpQuery,

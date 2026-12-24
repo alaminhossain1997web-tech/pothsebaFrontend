@@ -11,6 +11,7 @@ import {
   useGetPublicPumpQuery,
   useLazyGetPublicPumpsByAreaQuery,
   useSubmitPumpReviewMutation,
+  useUpdatePumpReviewMutation,
 } from "../services/Api";
 import { getPumpId } from "../features/pump/pumpUtils";
 
@@ -37,9 +38,11 @@ const money = (value) => value === undefined || value === null || value === "" ?
 function PumpDetailsPanel({ pumpId, onClose }) {
   const user = useSelector((state) => state.user.user);
   const { data, isLoading, error } = useGetPublicPumpQuery(pumpId, { skip: !pumpId });
-  const { data: reviewData, isLoading: reviewsLoading, refetch } = useGetPumpReviewsQuery(pumpId, { skip: !pumpId });
+  const { data: reviewData, isLoading: reviewsLoading } = useGetPumpReviewsQuery(pumpId, { skip: !pumpId });
   const [submitReview, submitState] = useSubmitPumpReviewMutation();
+  const [updateReview, updateState] = useUpdatePumpReviewMutation();
   const [deleteReview, deleteState] = useDeletePumpReviewMutation();
+  const isReviewBusy = submitState.isLoading || updateState.isLoading || deleteState.isLoading;
   const pump = data?.data || data?.pump || null;
   const reviews = reviewRows(reviewData);
   const mine = reviews.find((review) => idOf(review?.user) === idOf(user) || idOf(review?.user) === idOf(user?._id ? user : { id: user?.id }));
@@ -53,18 +56,20 @@ function PumpDetailsPanel({ pumpId, onClose }) {
 
   const saveReview = async (event) => {
     event.preventDefault();
+    if (isReviewBusy) return;
     try {
-      const result = await submitReview({ pumpId, rating: Number(rating), comment: comment.trim() }).unwrap();
+      const request = { pumpId, rating: Number(rating), comment: comment.trim() };
+      const result = await (mine ? updateReview(request) : submitReview(request)).unwrap();
       if (result?.success === false) throw new Error(result.message || "Could not save your review.");
       toast.success(mine ? "Review updated." : "Review submitted.");
-      refetch();
     } catch (e) { toast.error(e?.data?.message || e?.message || "Could not save your review."); }
   };
   const removeReview = async () => {
+    if (isReviewBusy) return;
     try {
-      await deleteReview({ pumpId }).unwrap();
+      const result = await deleteReview({ pumpId }).unwrap();
+      if (result?.success === false) throw new Error(result.message || "Could not remove your review.");
       toast.success("Review removed.");
-      refetch();
     } catch (e) { toast.error(e?.data?.message || "Could not remove your review."); }
   };
 
@@ -89,7 +94,7 @@ function PumpDetailsPanel({ pumpId, onClose }) {
         <section className="rounded-2xl bg-white p-5 shadow-sm"><h3 className="font-bold">Fuel availability and prices</h3>{pump.fuels?.length ? <div className="mt-3 divide-y">{pump.fuels.map((fuel, index) => <div key={`${fuel.type}-${index}`} className="flex flex-wrap justify-between gap-2 py-2 text-sm"><span>{fuel.type || "Fuel"} · {fuel.available ? "Available" : "Unavailable"}</span><span className="font-semibold">{money(fuel.price)}</span></div>)}</div> : <p className="mt-2 text-sm text-gray-500">No fuel details provided.</p>}<h3 className="mt-5 font-bold">Facilities</h3><p className="mt-2 text-sm text-gray-600">{pump.facilities?.length ? pump.facilities.join(" · ") : "No facilities listed."}</p></section>
         <section className="rounded-2xl bg-white p-5 shadow-sm"><div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-bold">Rider reviews</h3><span className="text-sm text-gray-500">{pump.reviewCount ?? reviews.length} total</span></div>
           {reviewsLoading ? <p className="py-3 text-sm text-gray-500">Loading reviews...</p> : reviews.length ? <div className="mt-3 max-h-56 space-y-2 overflow-y-auto">{reviews.map((review, index) => <article key={review._id || review.id || index} className="rounded-xl border border-gray-100 p-3"><p className="text-sm font-semibold">{review.user?.name || review.reviewer?.name || "Rider"} · <span className="text-amber-600">★ {review.rating}/5</span></p><p className="mt-1 text-sm text-gray-600">{review.comment || "No written comment."}</p></article>)}</div> : <p className="mt-3 text-sm text-gray-500">No reviews yet. Be the first to rate this pump.</p>}
-          <form onSubmit={saveReview} className="mt-4 space-y-3 border-t pt-4"><h4 className="text-sm font-bold">{mine ? "Update My Review" : "Give Rating and Write a Review"}</h4><label className="block text-sm font-medium">Rating<select value={rating} onChange={(event) => setRating(event.target.value)} className="ml-2 rounded-lg border border-gray-300 px-2 py-1">{[5, 4, 3, 2, 1].map((value) => <option key={value} value={value}>{value} star{value > 1 ? "s" : ""}</option>)}</select></label><textarea value={comment} onChange={(event) => setComment(event.target.value)} maxLength={500} rows={3} placeholder="Share your experience (optional)" className="w-full rounded-xl border border-gray-300 p-3 text-sm" /><div className="flex flex-wrap gap-2"><button disabled={submitState.isLoading} className="rounded-xl bg-[#ff7f11] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">{submitState.isLoading ? "Saving..." : mine ? "Update My Review" : "Submit Review"}</button>{mine && <button type="button" disabled={deleteState.isLoading} onClick={removeReview} className="rounded-xl border border-red-200 px-4 py-2 text-sm font-semibold text-red-700">Delete review</button>}</div><p className="text-xs text-gray-500">You need to be signed in as a Rider to submit a review.</p></form>
+          <form onSubmit={saveReview} className="mt-4 space-y-3 border-t pt-4"><h4 className="text-sm font-bold">{mine ? "Update My Review" : "Give Rating and Write a Review"}</h4><label className="block text-sm font-medium">Rating<select disabled={isReviewBusy} value={rating} onChange={(event) => setRating(event.target.value)} className="ml-2 rounded-lg border border-gray-300 px-2 py-1">{[5, 4, 3, 2, 1].map((value) => <option key={value} value={value}>{value} star{value > 1 ? "s" : ""}</option>)}</select></label><textarea disabled={isReviewBusy} value={comment} onChange={(event) => setComment(event.target.value)} maxLength={500} rows={3} placeholder="Share your experience (optional)" className="w-full rounded-xl border border-gray-300 p-3 text-sm disabled:bg-gray-50" /><div className="flex flex-wrap gap-2"><button disabled={isReviewBusy} className="rounded-xl bg-[#ff7f11] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">{isReviewBusy ? "Saving..." : mine ? "Update My Review" : "Submit Review"}</button>{mine && <button type="button" disabled={isReviewBusy} onClick={removeReview} className="rounded-xl border border-red-200 px-4 py-2 text-sm font-semibold text-red-700 disabled:opacity-60">{deleteState.isLoading ? "Deleting..." : "Delete review"}</button>}</div><p className="text-xs text-gray-500">You need to be signed in as a Rider to submit a review.</p></form>
         </section>
       </div>}
     </section>
