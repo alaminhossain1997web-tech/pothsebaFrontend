@@ -5,12 +5,19 @@ import { BrowserRouter } from "react-router";
 import { Provider } from "react-redux";
 import { store } from "./store.js";
 import { Toaster } from "react-hot-toast";
+import { GoogleOAuthProvider } from "@react-oauth/google";
 
-createRoot(document.getElementById("root")).render(
+const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+
+const app = (
   <BrowserRouter>
     <Provider store={store}>
-       <Toaster position="top-center" />
+      <Toaster position="top-center" />
       <App />
     </Provider>
-  </BrowserRouter>,
+  </BrowserRouter>
+);
+
+createRoot(document.getElementById("root")).render(
+  googleClientId ? <GoogleOAuthProvider clientId={googleClientId}>{app}</GoogleOAuthProvider> : app,
 );

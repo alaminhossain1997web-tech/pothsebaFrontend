@@ -67,6 +67,14 @@ export const Api = createApi({
       }),
     }),
 
+    googleLogin: build.mutation({
+      query: (credential) => ({
+        url: "/api/v1/auth/google",
+        method: "POST",
+        body: { credential },
+      }),
+    }),
+
     // ==========================================
     // Logout
     // ==========================================
@@ -520,6 +528,7 @@ export const Api = createApi({
 export const {
   useRegistrationMutation,
   useLoginMutation,
+  useGoogleLoginMutation,
   useServicesQuery,
   useTecnicianProileMutation,
   useGetMyDriverInformationQuery,

@@ -2,10 +2,12 @@ import React, { useState } from "react";
 import PrimaryButton from "../components/ui/button/PrimaryButton";
 import InputField from "../components/ui/input/InputField";
 import { Link, useNavigate } from "react-router";
-import { useLoginMutation } from "../services/Api";
+import { useGoogleLoginMutation, useLoginMutation } from "../services/Api";
 import toast from "react-hot-toast";
 import { useDispatch } from "react-redux";
 import { setUser } from "../features/user/userSlice";
+import GoogleAuthButton from "../components/GoogleAuthButton";
+import { googleAuthErrorMessage, navigateForRole, persistAuthenticatedSession } from "../features/user/authUtils";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -17,6 +19,21 @@ const Login = () => {
   });
 
   const [login, { isLoading }] = useLoginMutation();
+  const [googleLogin, { isLoading: isGoogleLoading }] = useGoogleLoginMutation();
+  const isAuthenticating = isLoading || isGoogleLoading;
+
+  const handleGoogleCredential = async (credential) => {
+    if (isAuthenticating) return;
+    try {
+      const response = await googleLogin(credential).unwrap();
+      if (response?.success === false) throw new Error(response?.message || "Google sign-in failed.");
+      persistAuthenticatedSession(response?.data, dispatch);
+      toast.success("Login successful!");
+      navigateForRole(response.data.user.role, response.data.technicianProfile, navigate);
+    } catch (error) {
+      toast.error(googleAuthErrorMessage(error));
+    }
+  };
 
   // =========================
   // Input Change
@@ -167,14 +184,20 @@ const Login = () => {
             <PrimaryButton
               type="submit"
               className="w-full"
-              disabled={isLoading}
+              disabled={isAuthenticating}
             >
-              {isLoading
+              {isAuthenticating
                 ? "Logging in..."
                 : "Login"}
             </PrimaryButton>
           </div>
         </form>
+
+        <div className="my-4 flex items-center gap-3 text-xs text-gray-400" aria-hidden="true">
+          <span className="h-px flex-1 bg-gray-200" /><span>OR</span><span className="h-px flex-1 bg-gray-200" />
+        </div>
+        <GoogleAuthButton onCredential={handleGoogleCredential} disabled={isAuthenticating} />
+        {isGoogleLoading && <p className="mt-2 text-center text-sm text-gray-500" role="status">Signing in with Google...</p>}
 
         {/* Registration */}
         <p
