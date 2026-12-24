@@ -71,7 +71,7 @@ const Home = () => {
             {/* FUEL PUMP */}
 
             <Link
-              to="/fuelpump"
+              to="/find-fuel-pump"
               className="flex w-full items-center gap-4 rounded-xl border border-gray-200 p-4 transition hover:border-[#ff7f11] hover:bg-orange-50 sm:w-[calc(50%-8px)] lg:w-[calc(33.333%-11px)]"
             >
               <img

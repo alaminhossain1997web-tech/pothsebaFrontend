@@ -6,7 +6,7 @@ import TechnicianProfile from "./pages/TechnicianProfile";
 import Home from "./pages/Home";
 import Layout from "./Layout/Layout";
 import TrafficService from "./pages/TrafficService";
-import FuelPumpService from "./pages/FuelPumpService";
+import FindFuelPump from "./pages/FindFuelPump";
 import TakeRide from "./pages/TakeRide";
 import FindTechnician from "./pages/FindTechnician";
 import TecnicianDashboard from "./pages/tecnicianDashboard/TecnicianDashboard";
@@ -39,7 +39,8 @@ const App = () => {
         <Route path="/my-requests" element={<RiderRequests />} />
         <Route path="/traffic" element={<TrafficService />}/>
         <Route path="/traffic/:caseId" element={<TrafficService />}/>
-        <Route path="/fuelpump"element={<FuelPumpService />}/>
+        <Route path="/fuelpump" element={<Navigate to="/find-fuel-pump" replace />} />
+        <Route path="/find-fuel-pump" element={<FindFuelPump />} />
         <Route path="/ride"element={<TakeRide />}/>
         <Route path="/tecnician"element={<FindTechnician />}/>
          <Route path="/technician_dashboard"element={<TecnicianDashboard />}/>

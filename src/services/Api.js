@@ -234,6 +234,22 @@ export const Api = createApi({
       }),
       providesTags: (_result, _error, pumpId) => [{ type: "Pump", id: pumpId }],
     }),
+    getActivePumpAreas: build.query({
+      query: () => ({ url: "/api/v1/area/list", method: "GET" }),
+    }),
+    getPublicPumpsByArea: build.query({
+      query: ({ areaId, page = 1, limit = 10, sort = "name" }) => ({
+        url: "/api/v1/pump/by_area",
+        params: { area: areaId, page, limit, sort },
+      }),
+      providesTags: (result) => [
+        ...(result?.data?.pumps || []).map((pump) => ({ type: "Pump", id: pump._id || pump.id })),
+      ],
+    }),
+    getPublicPump: build.query({
+      query: (pumpId) => `/api/v1/pump/${encodeURIComponent(pumpId)}`,
+      providesTags: (_result, _error, pumpId) => [{ type: "Pump", id: pumpId }],
+    }),
     updateMyPump: build.mutation({
       query: ({ pumpId, ...body }) => ({
         url: `/api/v1/pump/my_pumps/${encodeURIComponent(pumpId)}/update`,
@@ -551,6 +567,10 @@ export const {
   useCreatePumpMutation,
   useGetMyPumpsQuery,
   useGetPumpReviewsQuery,
+  useGetActivePumpAreasQuery,
+  useGetPublicPumpsByAreaQuery,
+  useLazyGetPublicPumpsByAreaQuery,
+  useGetPublicPumpQuery,
   useUpdateMyPumpMutation,
   useUpdateMyPumpStatusMutation,
   useUpdateMyPumpFuelsMutation,
